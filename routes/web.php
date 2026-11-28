@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminResourceController;
 use App\Http\Controllers\AuthenticatedSessionController;
 use App\Http\Controllers\PortfolioController;
+use App\Http\Controllers\SiteSettingController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PortfolioController::class, 'home'])->name('home');
@@ -27,6 +28,8 @@ Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
 
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', AdminDashboardController::class)->name('dashboard');
+    Route::get('/settings', [SiteSettingController::class, 'edit'])->name('settings');
+    Route::put('/settings', [SiteSettingController::class, 'update'])->name('settings.update');
     Route::post('/sections/{record}/image', [AdminResourceController::class, 'uploadSectionImage'])
         ->whereNumber('record')
         ->name('sections.image');

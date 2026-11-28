@@ -77,9 +77,11 @@ const NAV_GROUPS: NavGroup[] = [
     label: 'Site',
     items: [
       { label: 'Sections', url: '/admin/sections', icon: 'home' },
+      { label: 'Settings', url: '/admin/settings', icon: 'settings' },
     ],
   },
 ];
+
 
 function ManualIcon({
   name,
@@ -347,6 +349,7 @@ export default function AdminLayout({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const user = page.props.auth.user;
+  const siteSettings = page.props.siteSettings;
 
   const currentPath = page.url.split('?')[0];
 
@@ -374,9 +377,17 @@ export default function AdminLayout({
         <div className="flex h-full flex-col">
           <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-5">
             <Link href="/admin" className="flex items-center gap-2.5">
-              <span className="grid h-7 w-7 place-items-center rounded-[calc(var(--radius-base)*0.6)] bg-ink text-xs font-semibold text-bg">
-                {SITE_SHORT_NAME.charAt(0)}
-              </span>
+              {siteSettings.logo_url ? (
+                <img
+                  src={siteSettings.logo_url}
+                  alt=""
+                  className="max-h-8 max-w-10 object-contain"
+                />
+              ) : (
+                <span className="grid h-7 w-7 place-items-center rounded-[calc(var(--radius-base)*0.6)] bg-ink text-xs font-semibold text-bg">
+                  {SITE_SHORT_NAME.charAt(0)}
+                </span>
+              )}
               <span className="text-sm font-semibold text-ink">Dashboard</span>
             </Link>
 
@@ -405,7 +416,7 @@ export default function AdminLayout({
                         <Link
                           href={item.url}
                           aria-current={active ? 'page' : undefined}
-                          className={`flex items-center gap-2.5 rounded-[var(--radius-base)] px-3 py-2 text-[13px] font-medium transition-colors ${
+                          className={`flex items-center gap-2.5 rounded-(--radius-base) px-3 py-2 text-[13px] font-medium transition-colors ${
                             active
                               ? 'bg-accent-soft text-accent'
                               : 'text-muted hover:bg-elevated hover:text-ink'
@@ -428,7 +439,7 @@ export default function AdminLayout({
               href="/"
               target="_blank"
               rel="noopener"
-              className="flex items-center gap-2.5 rounded-[var(--radius-base)] px-3 py-2 text-[13px] font-medium text-muted transition-colors hover:bg-elevated hover:text-ink"
+              className="flex items-center gap-2.5 rounded-(--radius-base) px-3 py-2 text-[13px] font-medium text-muted transition-colors hover:bg-elevated hover:text-ink"
             >
               <ManualIcon name="external-link" size={16} />
               View site

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Link, usePage } from "@inertiajs/react";
+import { Head, Link, usePage } from "@inertiajs/react";
 
 const SiteHeader = () => {
     const [open, setOpen] = useState(false);
@@ -8,7 +8,7 @@ const SiteHeader = () => {
     const [isDark, setIsDark] = useState(false);
 
     const { url } = usePage();
-    const { name } = usePage().props;
+    const { name, siteSettings } = usePage().props;
 
     const links = [
         { label: "Home", url: "/" },
@@ -74,6 +74,15 @@ const SiteHeader = () => {
 
     return (
         <header className="sticky top-0 z-50 border-b border-line/80 bg-bg/80 backdrop-blur-md">
+            {siteSettings.favicon_url && (
+                <Head>
+                    <link
+                        rel="icon"
+                        href={siteSettings.favicon_url}
+                        head-key="site-favicon"
+                    />
+                </Head>
+            )}
             <div className="container-page">
                 <div className="flex h-16 items-center justify-between gap-6">
 
@@ -83,9 +92,17 @@ const SiteHeader = () => {
                         className="flex shrink-0 items-center gap-2.5"
                         aria-label="Home"
                     >
-                        <span className="text-base font-semibold tracking-tight text-ink">
-                            {name}
-                        </span>
+                        {siteSettings.logo_url ? (
+                            <img
+                                src={siteSettings.logo_url}
+                                alt={name}
+                                className="max-h-10 max-w-48 object-contain"
+                            />
+                        ) : (
+                            <span className="text-base font-semibold tracking-tight text-ink">
+                                {name}
+                            </span>
+                        )}
                     </Link>
 
                     {/* Desktop Navigation */}
@@ -238,9 +255,17 @@ const SiteHeader = () => {
                                     href="/"
                                     onClick={() => setOpen(false)}
                                 >
+                                {siteSettings.logo_url ? (
+                                    <img
+                                        src={siteSettings.logo_url}
+                                        alt={name}
+                                        className="max-h-10 max-w-48 object-contain"
+                                    />
+                                ) : (
                                     <span className="text-base font-semibold tracking-tight text-ink">
                                         {name}
                                     </span>
+                                )}
                                 </Link>
 
                                 {/* Close Button */}

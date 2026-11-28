@@ -178,7 +178,7 @@ class PortfolioController extends Controller
             'clients' => Client::query()
                 ->where('enabled', true)
                 ->orderBy('position')
-                ->get(),
+                ->get(['id', 'logo_path', 'url', 'enabled', 'position']),
             'skills' => Skill::query()
                 ->where('enabled', true)
                 ->orderBy('position')

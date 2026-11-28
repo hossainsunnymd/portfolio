@@ -78,7 +78,7 @@ export default function ResourceIndex({
             <Head title={title} />
 
             <div className="overflow-x-auto rounded-xl border border-line bg-surface">
-                <table className="w-full min-w-[700px] text-left text-sm">
+                <table className="w-full min-w-175 text-left text-sm">
                     <thead className="border-b border-line bg-elevated text-xs uppercase tracking-wide text-subtle">
                         <tr>
                             {columns.map((field) => (

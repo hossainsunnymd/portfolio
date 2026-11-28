@@ -126,8 +126,6 @@ class AdminResourceController extends Controller
             'model' => Client::class,
             'order' => 'position',
             'fields' => [
-                ['name' => 'name', 'label' => 'Name', 'type' => 'text', 'required' => true],
-                ['name' => 'logo_path', 'label' => 'Logo path', 'type' => 'text'],
                 ['name' => 'url', 'label' => 'URL', 'type' => 'text'],
                 ['name' => 'enabled', 'label' => 'Enabled', 'type' => 'checkbox'],
                 ['name' => 'position', 'label' => 'Position', 'type' => 'number'],
@@ -211,6 +209,9 @@ class AdminResourceController extends Controller
         $definition = $this->definition($resource);
         $model = $definition['model'];
         $validated = $request->validate($this->rules($resource));
+        if ($resource === 'clients') {
+            $validated = $this->attachClientLogo($request, $validated);
+        }
         $model::query()->create($validated);
 
         return to_route('admin.resources.index', $resource)
@@ -223,6 +224,10 @@ class AdminResourceController extends Controller
         $model = $definition['model'];
         $item = $model::query()->findOrFail($record);
         $validated = $request->validate($this->rules($resource, $item));
+
+        if ($resource === 'clients') {
+            $validated = $this->attachClientLogo($request, $validated);
+        }
 
         if ($resource === 'contacts') {
             if (\in_array($validated['status'], ['read', 'replied'], true)) {
@@ -266,6 +271,30 @@ class AdminResourceController extends Controller
 
         return to_route('admin.resources.edit', ['sections', $section->getKey()])
             ->with('success', 'Section image uploaded.');
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>
+     */
+    private function attachClientLogo(Request $request, array $validated): array
+    {
+        $image = $request->file('logo');
+        if ($image === null) {
+            unset($validated['logo']);
+
+            return $validated;
+        }
+
+        $path = $image->store('clients', 'public');
+        if ($path === false) {
+            throw new \RuntimeException('The client logo could not be stored.');
+        }
+
+        $validated['logo_path'] = asset('storage/'.$path);
+        unset($validated['logo']);
+
+        return $validated;
     }
 
     public function destroy(string $resource, int $record): RedirectResponse
@@ -397,8 +426,8 @@ class AdminResourceController extends Controller
                 'position' => ['required', 'integer', 'min:0'],
             ],
             'clients' => [
-                'name' => ['required', 'string', 'max:255'],
                 'logo_path' => ['nullable', 'string', 'max:255'],
+                'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
                 'url' => ['nullable', 'url:http,https', 'max:255'],
                 'enabled' => ['required', 'boolean'],
                 'position' => ['required', 'integer', 'min:0'],

@@ -1,14 +1,17 @@
 <?php
 
+use App\Models\Client;
 use App\Models\Contact;
 use App\Models\ProjectCategory;
 use App\Models\Projects;
 use App\Models\Section;
 use App\Models\Service;
+use App\Models\SiteSetting;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -187,4 +190,153 @@ it('stores section images on the public disk and saves their URL', function () {
     expect(Storage::disk('public')->allFiles('sections'))->toHaveCount(1)
         ->and($section->fresh()->config['image_path'])
         ->toContain('/storage/sections/');
+});
+
+it('allows admins to upload client logos for the public client section', function () {
+    expect(Schema::hasColumn('clients', 'name'))->toBeFalse();
+
+    Storage::fake('public');
+    $user = User::factory()->create();
+    $client = Client::query()->create([
+        'enabled' => true,
+        'position' => 1,
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('admin.resources.create', 'clients'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/ResourceForm')
+            ->where('fields.0.name', 'url')
+            ->has('fields', 3));
+
+    $this->actingAs($user)
+        ->post(route('admin.resources.update', ['clients', $client->id]), [
+            '_method' => 'put',
+            'logo' => UploadedFile::fake()->image('client-logo.png'),
+            'url' => '',
+            'enabled' => '1',
+            'position' => '1',
+        ])
+        ->assertRedirect(route('admin.resources.index', 'clients'))
+        ->assertSessionHas('success');
+
+    $savedClient = $client->fresh();
+    expect($savedClient->logo_path)->toContain('/storage/clients/');
+    expect($savedClient->toArray())->not->toHaveKey('name');
+    Storage::disk('public')->assertExists(
+        str_replace('/storage/', '', (string) parse_url($savedClient->logo_path, PHP_URL_PATH)),
+    );
+
+    $this->get('/')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('clients.0.logo_path', $savedClient->logo_path)
+            ->missing('clients.0.name'));
+});
+
+it('allows admins to configure site branding and footer social links', function () {
+    Storage::fake('public');
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->get('/admin/settings')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/SiteSettings')
+            ->where('settings.logo_url', null)
+            ->where('settings.footer_name', null)
+            ->where('settings.social_links', []));
+
+    $this->actingAs($user)
+        ->post(route('admin.settings.update'), [
+            '_method' => 'put',
+            'social_links' => null,
+        ])
+        ->assertSessionHasErrors('social_links');
+
+    $this->actingAs($user)
+        ->post(route('admin.settings.update'), [
+            '_method' => 'put',
+            'logo' => UploadedFile::fake()->image('logo.png'),
+            'favicon' => UploadedFile::fake()->image('favicon.png'),
+            'footer_name' => 'Alex Example',
+            'footer_profession' => 'Full-stack Developer',
+            'social_links' => [
+                [
+                    'platform' => 'github',
+                    'url' => 'https://github.com/example',
+                    'in_footer' => '1',
+                ],
+                [
+                    'platform' => 'linkedin',
+                    'url' => 'https://linkedin.com/in/example',
+                    'in_footer' => '0',
+                ],
+                [
+                    'platform' => 'facebook',
+                    'url' => 'https://facebook.com/example',
+                    'in_footer' => '1',
+                ],
+                [
+                    'platform' => 'whatsapp',
+                    'url' => 'https://wa.me/8801700000000',
+                    'in_footer' => '1',
+                ],
+                [
+                    'platform' => 'instagram',
+                    'url' => 'https://instagram.com/example',
+                    'in_footer' => '1',
+                ],
+            ],
+        ])
+        ->assertRedirect(route('admin.settings'))
+        ->assertSessionHas('success');
+
+    $settings = SiteSetting::query()->firstOrFail();
+    Storage::disk('public')->assertExists($settings->logo_path);
+    Storage::disk('public')->assertExists($settings->favicon_path);
+
+    $this->get('/')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('siteSettings.logo_url', Storage::disk('public')->url($settings->logo_path))
+            ->where('siteSettings.favicon_url', Storage::disk('public')->url($settings->favicon_path))
+            ->where('siteSettings.footer_name', 'Alex Example')
+            ->where('siteSettings.footer_profession', 'Full-stack Developer')
+            ->where('siteSettings.social_links.0.platform', 'github')
+            ->where('siteSettings.social_links.0.in_footer', true)
+            ->where('siteSettings.social_links.1.in_footer', false)
+            ->where('siteSettings.social_links.2.platform', 'facebook')
+            ->where('siteSettings.social_links.3.platform', 'whatsapp')
+            ->where('siteSettings.social_links.4.platform', 'instagram'));
+
+    $this->actingAs($user)
+        ->post(route('admin.settings.update'), [
+            '_method' => 'put',
+            'social_links' => [],
+        ])
+        ->assertRedirect(route('admin.settings'));
+
+    expect($settings->fresh()->social_links)->toBe([]);
+});
+
+it('maps existing named social links to their icon platforms', function () {
+    $settings = SiteSetting::query()->create([
+        'social_links' => [
+            [
+                'label' => 'WhatsApp',
+                'url' => 'https://wa.me/8801700000000',
+                'in_footer' => true,
+            ],
+        ],
+    ]);
+
+    expect($settings->toPublicArray()['social_links'])->toBe([
+        [
+            'platform' => 'whatsapp',
+            'url' => 'https://wa.me/8801700000000',
+            'in_footer' => true,
+        ],
+    ]);
 });

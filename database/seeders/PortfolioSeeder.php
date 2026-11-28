@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Client;
 use App\Models\Exprience;
 use App\Models\ProjectCategory;
 use App\Models\Projects;
@@ -261,16 +260,5 @@ class PortfolioSeeder extends Seeder
             );
         }
 
-        foreach (['Company One', 'Company Two', 'Company Three', 'Company Four'] as $position => $name) {
-            Client::updateOrCreate(
-                ['name' => $name],
-                [
-                    'logo_path' => null,
-                    'url' => null,
-                    'enabled' => true,
-                    'position' => $position + 1,
-                ],
-            );
-        }
     }
 }

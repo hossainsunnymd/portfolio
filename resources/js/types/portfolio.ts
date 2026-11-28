@@ -72,7 +72,6 @@ export interface ExperienceRecord {
 
 export interface ClientRecord {
     id: number;
-    name: string;
     logo_path: string | null;
     url: string | null;
     enabled: boolean;
@@ -103,6 +102,33 @@ export interface SectionRecord {
     enabled: boolean;
     position: number;
     config: Record<string, unknown> | null;
+}
+
+export type SiteSocialPlatform =
+    | "github"
+    | "facebook"
+    | "linkedin"
+    | "whatsapp"
+    | "x"
+    | "twitter"
+    | "messenger"
+    | "instagram"
+    | "dribbble"
+    | "youtube"
+    | "website";
+
+export interface SiteSocialLink {
+    platform: SiteSocialPlatform;
+    url: string;
+    in_footer: boolean;
+}
+
+export interface SiteSettings {
+    logo_url: string | null;
+    favicon_url: string | null;
+    footer_name: string | null;
+    footer_profession: string | null;
+    social_links: SiteSocialLink[];
 }
 
 export function groupSkills(skills: SkillRecord[]) {

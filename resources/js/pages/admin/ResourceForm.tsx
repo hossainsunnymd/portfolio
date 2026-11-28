@@ -16,14 +16,11 @@ type CategoryOption = {
 };
 
 type RecordData = Record<string, unknown> & { id: number };
-type FormValue = string | number | boolean | null;
+type FormValue = string | number | boolean | File | null;
 type FormValues = Record<string, FormValue>;
 type ImageUploadValues = { image: File | null };
 
-function initialValue(
-    field: Field,
-    record: RecordData | null,
-): FormValue {
+function initialValue(field: Field, record: RecordData | null): FormValue {
     const existing = record?.[field.name];
     if (existing !== undefined && existing !== null) {
         if (field.type === "json") {
@@ -65,9 +62,7 @@ function getSectionImage(record: RecordData | null): string | null {
         return null;
     }
 
-    return typeof config.image_path === "string"
-        ? config.image_path
-        : null;
+    return typeof config.image_path === "string" ? config.image_path : null;
 }
 
 export default function ResourceForm({
@@ -86,9 +81,7 @@ export default function ResourceForm({
     categories: CategoryOption[];
 }) {
     const form = useForm<FormValues>(
-        Object.fromEntries(
-            fields.map((field) => [field.name, initialValue(field, record)]),
-        ),
+        Object.fromEntries(fields.map((field) => [field.name, initialValue(field, record)])),
     );
     const imageForm = useForm<ImageUploadValues>({ image: null });
     const sectionImage = getSectionImage(record);
@@ -125,15 +118,19 @@ export default function ResourceForm({
                 }
             }
             if (field.type === "category") {
-                payload[field.name] = payload[field.name]
-                    ? Number(payload[field.name])
-                    : null;
+                payload[field.name] = payload[field.name] ? Number(payload[field.name]) : null;
             }
         }
 
         form.transform(() => payload);
-        if (record) form.put(action);
-        else form.post(action);
+        if (resource === "clients" && payload.logo instanceof File) {
+            form.transform(() => (record ? { ...payload, _method: "put" } : payload));
+            form.post(action, { forceFormData: true });
+        } else if (record) {
+            form.put(action);
+        } else {
+            form.post(action);
+        }
     }
 
     const contactDetails: [string, unknown][] = [
@@ -184,17 +181,12 @@ export default function ResourceForm({
                             accept="image/jpeg,image/png,image/webp"
                             required
                             onChange={(event) =>
-                                imageForm.setData(
-                                    "image",
-                                    event.currentTarget.files?.[0] ?? null,
-                                )
+                                imageForm.setData("image", event.currentTarget.files?.[0] ?? null)
                             }
                             className="block w-full text-sm text-muted file:mr-4 file:rounded-md file:border-0 file:bg-elevated file:px-4 file:py-2 file:text-sm file:font-medium file:text-ink"
                         />
                         {imageForm.errors.image && (
-                            <p className="mt-2 text-sm text-red-600">
-                                {imageForm.errors.image}
-                            </p>
+                            <p className="mt-2 text-sm text-red-600">{imageForm.errors.image}</p>
                         )}
                     </div>
                     <button
@@ -214,20 +206,58 @@ export default function ResourceForm({
                 {resource === "contacts" && record && (
                     <section className="grid gap-5 border-b border-line pb-6 sm:grid-cols-2">
                         {contactDetails.map(([label, value]) => (
-                            <div
-                                key={label}
-                                className={label === "Message" ? "sm:col-span-2" : ""}
-                            >
+                            <div key={label} className={label === "Message" ? "sm:col-span-2" : ""}>
                                 <dt className="text-xs font-medium uppercase tracking-wide text-subtle">
                                     {label}
                                 </dt>
                                 <dd className="mt-1 whitespace-pre-wrap text-sm text-ink">
-                                    {value === null || value === undefined
-                                        ? "—"
-                                        : String(value)}
+                                    {value === null || value === undefined ? "—" : String(value)}
                                 </dd>
                             </div>
                         ))}
+                    </section>
+                )}
+
+                {resource === "clients" && (
+                    <section className="space-y-3 rounded-lg border border-line p-4">
+                        <div>
+                            <h2 className="text-sm font-semibold text-ink">Client logo image</h2>
+                            <p className="mt-1 text-sm text-muted">
+                                Upload a JPG, PNG, or WebP image up to 5 MB.
+                            </p>
+                        </div>
+                        {typeof record?.logo_path === "string" && record.logo_path !== "" && (
+                            <img
+                                src={record.logo_path}
+                                alt={`${String(record.name ?? "Client")} logo`}
+                                className="max-h-20 max-w-48 object-contain"
+                            />
+                        )}
+                        <div>
+                            <label
+                                htmlFor="client-logo"
+                                className="mb-2 block text-sm font-medium text-ink"
+                            >
+                                Choose image
+                            </label>
+                            <input
+                                id="client-logo"
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                onChange={(event) =>
+                                    form.setData("logo", event.currentTarget.files?.[0] ?? null)
+                                }
+                                className="block w-full text-sm text-muted file:mr-4 file:rounded-md file:border-0 file:bg-elevated file:px-4 file:py-2 file:text-sm file:font-medium file:text-ink"
+                            />
+                            {form.data.logo instanceof File && (
+                                <p className="mt-2 text-sm text-muted">
+                                    Selected: {form.data.logo.name}
+                                </p>
+                            )}
+                            {form.errors.logo && (
+                                <p className="mt-2 text-sm text-red-600">{form.errors.logo}</p>
+                            )}
+                        </div>
                     </section>
                 )}
 
@@ -236,8 +266,7 @@ export default function ResourceForm({
                         <div
                             key={field.name}
                             className={
-                                field.type === "textarea" ||
-                                field.type === "json"
+                                field.type === "textarea" || field.type === "json"
                                     ? "sm:col-span-2"
                                     : ""
                             }
@@ -248,10 +277,7 @@ export default function ResourceForm({
                                         type="checkbox"
                                         checked={Boolean(form.data[field.name])}
                                         onChange={(event) =>
-                                            form.setData(
-                                                field.name,
-                                                event.target.checked,
-                                            )
+                                            form.setData(field.name, event.target.checked)
                                         }
                                     />
                                     {field.label}
@@ -263,25 +289,17 @@ export default function ResourceForm({
                                         className="mb-2 block text-sm font-medium text-ink"
                                     >
                                         {field.label}
-                                        {field.required && (
-                                            <span className="text-red-600"> *</span>
-                                        )}
+                                        {field.required && <span className="text-red-600"> *</span>}
                                     </label>
 
-                                    {field.type === "textarea" ||
-                                    field.type === "json" ? (
+                                    {field.type === "textarea" || field.type === "json" ? (
                                         <textarea
                                             id={field.name}
                                             rows={field.type === "json" ? 6 : 4}
                                             required={field.required}
-                                            value={String(
-                                                form.data[field.name] ?? "",
-                                            )}
+                                            value={String(form.data[field.name] ?? "")}
                                             onChange={(event) =>
-                                                form.setData(
-                                                    field.name,
-                                                    event.target.value,
-                                                )
+                                                form.setData(field.name, event.target.value)
                                             }
                                             className="w-full rounded-lg border border-line bg-transparent px-4 py-3 text-sm text-ink outline-none focus:border-accent"
                                         />
@@ -289,22 +307,14 @@ export default function ResourceForm({
                                         <select
                                             id={field.name}
                                             required={field.required}
-                                            value={String(
-                                                form.data[field.name] ?? "",
-                                            )}
+                                            value={String(form.data[field.name] ?? "")}
                                             onChange={(event) =>
-                                                form.setData(
-                                                    field.name,
-                                                    event.target.value,
-                                                )
+                                                form.setData(field.name, event.target.value)
                                             }
                                             className="w-full rounded-lg border border-line bg-bg px-4 py-3 text-sm text-ink outline-none focus:border-accent"
                                         >
                                             {field.options?.map((option) => (
-                                                <option
-                                                    key={option}
-                                                    value={option}
-                                                >
+                                                <option key={option} value={option}>
                                                     {option}
                                                 </option>
                                             ))}
@@ -312,23 +322,15 @@ export default function ResourceForm({
                                     ) : field.type === "category" ? (
                                         <select
                                             id={field.name}
-                                            value={String(
-                                                form.data[field.name] ?? "",
-                                            )}
+                                            value={String(form.data[field.name] ?? "")}
                                             onChange={(event) =>
-                                                form.setData(
-                                                    field.name,
-                                                    event.target.value,
-                                                )
+                                                form.setData(field.name, event.target.value)
                                             }
                                             className="w-full rounded-lg border border-line bg-bg px-4 py-3 text-sm text-ink outline-none focus:border-accent"
                                         >
                                             <option value="">Uncategorized</option>
                                             {categories.map((category) => (
-                                                <option
-                                                    key={category.id}
-                                                    value={category.id}
-                                                >
+                                                <option key={category.id} value={category.id}>
                                                     {category.name}
                                                 </option>
                                             ))}
@@ -338,16 +340,12 @@ export default function ResourceForm({
                                             id={field.name}
                                             type={field.type}
                                             required={field.required}
-                                            value={String(
-                                                form.data[field.name] ?? "",
-                                            )}
+                                            value={String(form.data[field.name] ?? "")}
                                             onChange={(event) =>
                                                 form.setData(
                                                     field.name,
                                                     field.type === "number"
-                                                        ? Number(
-                                                              event.target.value,
-                                                          )
+                                                        ? Number(event.target.value)
                                                         : event.target.value,
                                                 )
                                             }
