@@ -16,8 +16,6 @@ return new class extends Migration
             $table->string('name');
             $table->string('category', 64)->default('General')->index();
             $table->unsignedTinyInteger('level')->default(80);
-            $table->string('icon', 48)->nullable();
-            $table->string('note')->nullable();
             $table->boolean('is_featured')->default(false)->index();
             $table->boolean('enabled')->default(true)->index();
             $table->unsignedInteger('position')->default(0)->index();

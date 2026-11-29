@@ -24,6 +24,7 @@ function isSocialPlatform(value: string): value is SiteSocialPlatform {
 type SettingsForm = {
     logo: File | null;
     favicon: File | null;
+    cv: File | null;
     footer_name: string;
     footer_profession: string;
     email: string;
@@ -40,6 +41,7 @@ export default function SiteSettingsPage({
     const form = useForm<SettingsForm>({
         logo: null,
         favicon: null,
+        cv: null,
         footer_name: settings.footer_name ?? '',
         footer_profession: settings.footer_profession ?? '',
         email: settings.email ?? '',
@@ -53,7 +55,7 @@ export default function SiteSettingsPage({
         form.transform((data) => ({ ...data, _method: 'put' }));
         form.post('/admin/settings', {
             forceFormData: true,
-            onSuccess: () => form.reset('logo', 'favicon'),
+            onSuccess: () => form.reset('logo', 'favicon', 'cv'),
         });
     }
 
@@ -302,6 +304,43 @@ export default function SiteSettingsPage({
                             </p>
                         )}
                     </div>
+                </section>
+
+                <section className="border-t border-line pt-6">
+                    <h2 className="text-sm font-semibold text-ink">
+                        Curriculum vitae
+                    </h2>
+                    <p className="mt-1 text-sm text-muted">
+                        Upload a PDF up to 10 MB. Visitors can download it from
+                        the homepage.
+                    </p>
+                    {settings.cv_url && (
+                        <a
+                            href={settings.cv_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="mt-3 inline-block text-sm font-medium text-accent hover:underline"
+                        >
+                            View current CV
+                        </a>
+                    )}
+                    <input
+                        aria-label="Upload CV"
+                        type="file"
+                        accept="application/pdf,.pdf"
+                        onChange={(event) =>
+                            form.setData(
+                                'cv',
+                                event.currentTarget.files?.[0] ?? null,
+                            )
+                        }
+                        className="mt-4 block w-full text-sm text-muted file:mr-4 file:rounded-md file:border-0 file:bg-elevated file:px-4 file:py-2 file:text-sm file:font-medium file:text-ink"
+                    />
+                    {form.errors.cv && (
+                        <p className="mt-2 text-sm text-red-600">
+                            {form.errors.cv}
+                        </p>
+                    )}
                 </section>
 
                 <section className="space-y-4 border-t border-line pt-6">

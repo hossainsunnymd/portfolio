@@ -45,8 +45,6 @@ export interface SkillRecord {
     name: string;
     category: string;
     level: number;
-    icon: string | null;
-    note: string | null;
     is_featured: boolean;
     enabled: boolean;
     position: number;
@@ -124,6 +122,7 @@ export interface SiteSocialLink {
 export interface SiteSettings {
     logo_url: string | null;
     favicon_url: string | null;
+    cv_url: string | null;
     footer_name: string | null;
     footer_profession: string | null;
     email: string | null;

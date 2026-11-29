@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { usePage } from "@inertiajs/react";
 import type { SectionRecord, SkillRecord } from "@/types/portfolio";
 
 function getStats(section: SectionRecord) {
@@ -29,22 +30,15 @@ const ContentSection = ({
     .sort((a, b) => a.position - b.position);
   const stats = getStats(section);
   const config = section.config ?? {};
+  const { siteSettings } = usePage().props;
   const eyebrow =
     typeof config.eyebrow === "string"
       ? config.eyebrow
       : section.name;
   const imagePath =
     typeof config.image_path === "string" ? config.image_path : null;
-  const primaryLabel =
-    typeof config.primary_cta_label === "string"
-      ? config.primary_cta_label
-      : "Contact";
-  const primaryUrl =
-    typeof config.primary_cta_url === "string" &&
-    config.primary_cta_url.startsWith("/") &&
-    !config.primary_cta_url.startsWith("//")
-      ? config.primary_cta_url
-      : "/contact";
+  const primaryLabel = "Hire Me";
+  const primaryUrl = "/contact";
   const secondaryLabel =
     typeof config.secondary_cta_label === "string"
       ? config.secondary_cta_label
@@ -117,7 +111,6 @@ const ContentSection = ({
                 className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-xs text-ink"
               >
                 <span className="text-accent" aria-hidden="true">●</span>
-                {tech.icon && <span>{tech.icon}</span>}
                 {tech.name}
               </span>
               ))}
@@ -142,6 +135,16 @@ const ContentSection = ({
                 className="inline-flex items-center rounded-xl border border-line-strong bg-surface px-6 py-3.5 text-sm font-medium text-ink transition hover:bg-elevated"
               >
                 {secondaryLabel}
+              </a>
+            )}
+
+            {siteSettings.cv_url && (
+              <a
+                href={siteSettings.cv_url}
+                download="CV.pdf"
+                className="inline-flex items-center rounded-xl border border-line-strong bg-surface px-6 py-3.5 text-sm font-medium text-ink transition hover:bg-elevated"
+              >
+                Download CV
               </a>
             )}
           </div>

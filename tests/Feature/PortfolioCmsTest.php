@@ -287,6 +287,7 @@ it('allows admins to configure site branding and footer social links', function 
             ->where('settings.email', null)
             ->where('settings.phone', null)
             ->where('settings.location', null)
+            ->where('settings.cv_url', null)
             ->where('settings.social_links', []));
 
     $this->actingAs($user)
@@ -299,8 +300,16 @@ it('allows admins to configure site branding and footer social links', function 
     $this->actingAs($user)
         ->post(route('admin.settings.update'), [
             '_method' => 'put',
+            'cv' => UploadedFile::fake()->create('cv.txt', 10, 'text/plain'),
+        ])
+        ->assertSessionHasErrors('cv');
+
+    $this->actingAs($user)
+        ->post(route('admin.settings.update'), [
+            '_method' => 'put',
             'logo' => UploadedFile::fake()->image('logo.png'),
             'favicon' => UploadedFile::fake()->image('favicon.png'),
+            'cv' => UploadedFile::fake()->create('cv.pdf', 100, 'application/pdf'),
             'footer_name' => 'Alex Example',
             'footer_profession' => 'Full-stack Developer',
             'email' => 'alex@example.com',
@@ -340,12 +349,14 @@ it('allows admins to configure site branding and footer social links', function 
     $settings = SiteSetting::query()->firstOrFail();
     Storage::disk('public')->assertExists($settings->logo_path);
     Storage::disk('public')->assertExists($settings->favicon_path);
+    Storage::disk('public')->assertExists($settings->cv_path);
 
     $this->get('/')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->where('siteSettings.logo_url', Storage::disk('public')->url($settings->logo_path))
             ->where('siteSettings.favicon_url', Storage::disk('public')->url($settings->favicon_path))
+            ->where('siteSettings.cv_url', Storage::disk('public')->url($settings->cv_path))
             ->where('siteSettings.footer_name', 'Alex Example')
             ->where('siteSettings.footer_profession', 'Full-stack Developer')
             ->where('siteSettings.email', 'alex@example.com')

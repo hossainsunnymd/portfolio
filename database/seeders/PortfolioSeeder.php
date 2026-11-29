@@ -181,8 +181,6 @@ class PortfolioSeeder extends Seeder
                 ['name' => $name, 'category' => $category],
                 [
                     'level' => $level,
-                    'icon' => null,
-                    'note' => null,
                     'is_featured' => true,
                     'enabled' => true,
                     'position' => $position + 1,

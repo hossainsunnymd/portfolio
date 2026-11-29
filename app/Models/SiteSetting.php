@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Storage;
 /**
  * @property string|null $logo_path
  * @property string|null $favicon_path
+ * @property string|null $cv_path
  * @property string|null $footer_name
  * @property string|null $footer_profession
  * @property string|null $email
@@ -39,6 +40,7 @@ class SiteSetting extends Model
      * @return array{
      *     logo_url: string|null,
      *     favicon_url: string|null,
+     *     cv_url: string|null,
      *     footer_name: string|null,
      *     footer_profession: string|null,
      *     email: string|null,
@@ -59,6 +61,9 @@ class SiteSetting extends Model
                 : null,
             'favicon_url' => $this->favicon_path
                 ? Storage::disk('public')->url($this->favicon_path)
+                : null,
+            'cv_url' => $this->cv_path
+                ? Storage::disk('public')->url($this->cv_path)
                 : null,
             'footer_name' => $this->footer_name,
             'footer_profession' => $this->footer_profession,
@@ -129,6 +134,7 @@ class SiteSetting extends Model
      * @return array{
      *     logo_url: null,
      *     favicon_url: null,
+     *     cv_url: null,
      *     footer_name: null,
      *     footer_profession: null,
      *     email: null,
@@ -142,6 +148,7 @@ class SiteSetting extends Model
         return [
             'logo_url' => null,
             'favicon_url' => null,
+            'cv_url' => null,
             'footer_name' => null,
             'footer_profession' => null,
             'email' => null,

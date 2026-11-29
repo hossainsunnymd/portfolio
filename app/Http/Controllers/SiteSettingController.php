@@ -26,6 +26,7 @@ class SiteSettingController extends Controller
         $validated = $request->validate([
             'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'favicon' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'cv' => ['nullable', 'file', 'mimes:pdf', 'max:10240'],
             'footer_name' => ['sometimes', 'nullable', 'string', 'max:255'],
             'footer_profession' => ['sometimes', 'nullable', 'string', 'max:255'],
             'email' => ['sometimes', 'nullable', 'email', 'max:255'],
@@ -74,6 +75,20 @@ class SiteSettingController extends Controller
             }
 
             $settings->setAttribute($pathField, $path);
+        }
+
+        $cv = $request->file('cv');
+        if ($cv !== null) {
+            $path = $cv->store('site/cvs', 'public');
+            if ($path === false) {
+                throw new \RuntimeException('The CV could not be stored.');
+            }
+
+            if (is_string($settings->cv_path)) {
+                $previousPaths[] = $settings->cv_path;
+            }
+
+            $settings->cv_path = $path;
         }
 
         $settings->social_links = array_map(

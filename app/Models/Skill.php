@@ -10,8 +10,6 @@ class Skill extends Model
         'name',
         'category',
         'level',
-        'icon',
-        'note',
         'is_featured',
         'enabled',
         'position',
