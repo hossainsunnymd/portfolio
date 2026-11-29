@@ -16,6 +16,9 @@ use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
 it('serves published database projects with category and search filters', function () {
+    expect(Schema::hasColumn('projects', 'gallery'))->toBeFalse();
+    expect(Schema::hasColumn('projects', 'cover_path'))->toBeFalse();
+
     $category = ProjectCategory::query()->create([
         'name' => 'Applications',
         'slug' => 'applications',
@@ -46,6 +49,35 @@ it('serves published database projects with category and search filters', functi
             ->where('selectedCategory', 'applications')
             ->where('search', 'inventory')
             ->has('projects.data', 1));
+});
+
+it('generates unique project slugs from their titles when omitted', function () {
+    $user = User::factory()->create();
+    $projectData = [
+        'title' => 'A Great Project',
+        'client' => null,
+        'role' => null,
+        'summary' => null,
+        'body' => null,
+        'tech' => [],
+        'highlights' => [],
+        'live_url' => null,
+        'repo_url' => null,
+        'completed_at' => null,
+        'status' => 'published',
+        'is_featured' => false,
+        'position' => 1,
+    ];
+
+    $this->actingAs($user)
+        ->post(route('admin.resources.store', 'projects'), $projectData)
+        ->assertRedirect(route('admin.resources.index', 'projects'));
+
+    $this->post(route('admin.resources.store', 'projects'), $projectData)
+        ->assertRedirect(route('admin.resources.index', 'projects'));
+
+    expect(Projects::query()->orderBy('id')->pluck('slug')->all())
+        ->toBe(['a-great-project', 'a-great-project-2']);
 });
 
 it('validates and stores contact messages', function () {

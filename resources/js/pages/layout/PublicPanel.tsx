@@ -1,6 +1,7 @@
 import SiteHeader from "../components/public/SiteHeader";
 import SiteFooter from "../components/public/SiteFooter";
 import type { ReactNode } from "react";
+import FlashToast from "@/components/FlashToast";
 const PublicPanel = ({ children }: { children: ReactNode }) => {
     return (
     <div className="flex min-h-screen flex-col">
@@ -18,8 +19,7 @@ const PublicPanel = ({ children }: { children: ReactNode }) => {
         </main>
 
         <SiteFooter />
-        {/* <ChatBubble />
-        <FlashToast /> */}
+        <FlashToast />
     </div>
     );
 };

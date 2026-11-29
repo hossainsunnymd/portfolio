@@ -1,4 +1,4 @@
-import { useForm, usePage } from "@inertiajs/react";
+import { useForm } from "@inertiajs/react";
 import type { FormEvent } from "react";
 import PublicPanel from "../layout/PublicPanel";
 import PageHero from "@/pages/components/public/PageHero";
@@ -35,7 +35,6 @@ export default function Contact({
         message: "",
         budget: "",
     });
-    const { flash } = usePage().props;
     const config = section?.config ?? {};
     const contactDetails = [
         {
@@ -281,12 +280,6 @@ export default function Contact({
                                 </p>
 
                             </div>
-                            {flash.success && (
-                                <p role="status" className="text-sm text-emerald-700">
-                                    {flash.success}
-                                </p>
-                            )}
-
                         </form>
 
 

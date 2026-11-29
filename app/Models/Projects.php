@@ -15,8 +15,6 @@ class Projects extends Model
         'role',
         'summary',
         'body',
-        'cover_path',
-        'gallery',
         'tech',
         'highlights',
         'live_url',
@@ -31,7 +29,6 @@ class Projects extends Model
     protected function casts(): array
     {
         return [
-            'gallery' => 'array',
             'tech' => 'array',
             'highlights' => 'array',
             'completed_at' => 'date',

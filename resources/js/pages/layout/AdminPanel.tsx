@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
+import FlashToast from '@/components/FlashToast';
 
 type IconName =
   | 'dashboard'
@@ -313,32 +314,6 @@ function ManualThemeToggle() {
   );
 }
 
-function ManualFlashToast() {
-  const page = usePage();
-  const [dismissed, setDismissed] = useState(false);
-  const message = page.props.flash.success;
-
-  useEffect(() => {
-    setDismissed(false);
-  }, [message]);
-
-  if (!message || dismissed) return null;
-
-  return (
-    <div className="fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-[var(--radius-base)] border border-line bg-elevated px-4 py-3 text-sm text-ink shadow-lg">
-      <span>{message}</span>
-      <button
-        type="button"
-        aria-label="Dismiss notification"
-        onClick={() => setDismissed(true)}
-        className="text-muted hover:text-ink"
-      >
-        <ManualIcon name="x" size={14} />
-      </button>
-    </div>
-  );
-}
-
 export default function AdminLayout({
   title = null,
   description = null,
@@ -544,7 +519,7 @@ export default function AdminLayout({
         </main>
       </div>
 
-      <ManualFlashToast />
+      <FlashToast />
     </div>
   );
 }

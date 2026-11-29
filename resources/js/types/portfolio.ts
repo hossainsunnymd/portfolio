@@ -16,8 +16,6 @@ export interface ProjectRecord {
     role: string | null;
     summary: string | null;
     body: string | null;
-    cover_path: string | null;
-    gallery: string[] | null;
     tech: string[] | null;
     highlights: string[] | null;
     live_url: string | null;
@@ -56,7 +54,7 @@ export interface SkillRecord {
 
 export interface ExperienceRecord {
     id: number;
-    kind: "work" | "education" | "certification";
+    kind: 'work' | 'education' | 'certification';
     role: string;
     organization: string;
     location: string | null;
@@ -105,17 +103,17 @@ export interface SectionRecord {
 }
 
 export type SiteSocialPlatform =
-    | "github"
-    | "facebook"
-    | "linkedin"
-    | "whatsapp"
-    | "x"
-    | "twitter"
-    | "messenger"
-    | "instagram"
-    | "dribbble"
-    | "youtube"
-    | "website";
+    | 'github'
+    | 'facebook'
+    | 'linkedin'
+    | 'whatsapp'
+    | 'x'
+    | 'twitter'
+    | 'messenger'
+    | 'instagram'
+    | 'dribbble'
+    | 'youtube'
+    | 'website';
 
 export interface SiteSocialLink {
     platform: SiteSocialPlatform;
@@ -150,10 +148,10 @@ export function groupSkills(skills: SkillRecord[]) {
 }
 
 export function formatExperienceDates(experience: ExperienceRecord) {
-    const startYear = experience.start_date?.slice(0, 4) ?? "Date unknown";
+    const startYear = experience.start_date?.slice(0, 4) ?? 'Date unknown';
     const endYear = experience.is_current
-        ? "Present"
-        : (experience.end_date?.slice(0, 4) ?? "Date unknown");
+        ? 'Present'
+        : (experience.end_date?.slice(0, 4) ?? 'Date unknown');
 
     return `${startYear} - ${endYear}`;
 }

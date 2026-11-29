@@ -95,20 +95,6 @@ const ProjectSection = ({
               }}
               className="group overflow-hidden rounded-xl border border-line bg-surface hover:bg-elevated motion-reduce:transform-none motion-reduce:opacity-100 motion-reduce:transition-none"
             >
-              <a
-                href={`/projects/show?slug=${project.slug}`}
-                className="block overflow-hidden"
-              >
-                {project.cover_path && (
-                  <img
-                    src={project.cover_path}
-                    alt={project.title}
-                    loading="lazy"
-                    className="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                )}
-              </a>
-
               <div className="p-6">
                 <p className="text-xs font-medium uppercase tracking-wider text-accent">
                   {project.category?.name}

@@ -158,18 +158,6 @@ export default function Index({
                                     href={`/projects/show?slug=${encodeURIComponent(project.slug)}`}
                                     className="block"
                                 >
-                                    {project.cover_path ? (
-                                        <img
-                                            src={project.cover_path}
-                                            alt={project.title}
-                                            className="h-56 w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                                        />
-                                    ) : (
-                                        <div
-                                            aria-hidden="true"
-                                            className="h-56 w-full bg-elevated"
-                                        />
-                                    )}
                                     <div className="p-5">
                                         {project.category && (
                                             <span className="text-xs font-medium text-accent">

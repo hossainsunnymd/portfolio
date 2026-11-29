@@ -14,6 +14,7 @@ use App\Models\Testimonial;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Unique;
 use Inertia\Inertia;
@@ -59,8 +60,6 @@ class AdminResourceController extends Controller
                 ['name' => 'role', 'label' => 'Role', 'type' => 'text'],
                 ['name' => 'summary', 'label' => 'Summary', 'type' => 'textarea'],
                 ['name' => 'body', 'label' => 'Body (plain text)', 'type' => 'textarea'],
-                ['name' => 'cover_path', 'label' => 'Cover path', 'type' => 'text'],
-                ['name' => 'gallery', 'label' => 'Gallery (JSON array)', 'type' => 'json'],
                 ['name' => 'tech', 'label' => 'Technologies (JSON array)', 'type' => 'json'],
                 ['name' => 'highlights', 'label' => 'Highlights (JSON array)', 'type' => 'json'],
                 ['name' => 'live_url', 'label' => 'Live URL', 'type' => 'text'],
@@ -208,6 +207,9 @@ class AdminResourceController extends Controller
 
         $definition = $this->definition($resource);
         $model = $definition['model'];
+        if ($resource === 'projects') {
+            $this->prepareProjectSlug($request);
+        }
         $validated = $request->validate($this->rules($resource));
         if ($resource === 'clients') {
             $validated = $this->attachClientLogo($request, $validated);
@@ -223,6 +225,9 @@ class AdminResourceController extends Controller
         $definition = $this->definition($resource);
         $model = $definition['model'];
         $item = $model::query()->findOrFail($record);
+        if ($resource === 'projects' && $item instanceof Projects) {
+            $this->prepareProjectSlug($request, $item);
+        }
         $validated = $request->validate($this->rules($resource, $item));
 
         if ($resource === 'clients') {
@@ -295,6 +300,44 @@ class AdminResourceController extends Controller
         unset($validated['logo']);
 
         return $validated;
+    }
+
+    private function prepareProjectSlug(Request $request, ?Projects $project = null): void
+    {
+        $title = $request->input('title');
+        $slug = $request->input('slug');
+        if ($slug !== null && ! is_string($slug)) {
+            return;
+        }
+
+        $generatedSlug = Str::slug(is_string($title) ? $title : '');
+        if ($slug !== null && trim($slug) !== '' && trim($slug) !== $generatedSlug) {
+            return;
+        }
+
+        $base = rtrim(substr($generatedSlug !== '' ? $generatedSlug : 'project', 0, 255), '-');
+        if ($base === '') {
+            $base = 'project';
+        }
+        $candidate = $base;
+        $suffix = 2;
+
+        while (true) {
+            $query = Projects::query()->where('slug', $candidate);
+            if ($project !== null) {
+                $query->where('id', '!=', $project->getKey());
+            }
+
+            if (! $query->exists()) {
+                break;
+            }
+
+            $ending = '-'.$suffix;
+            $candidate = rtrim(substr($base, 0, 255 - strlen($ending)), '-').$ending;
+            $suffix++;
+        }
+
+        $request->merge(['slug' => $candidate]);
     }
 
     public function destroy(string $resource, int $record): RedirectResponse
@@ -374,9 +417,6 @@ class AdminResourceController extends Controller
                 'role' => ['nullable', 'string', 'max:255'],
                 'summary' => ['nullable', 'string'],
                 'body' => ['nullable', 'string'],
-                'cover_path' => ['nullable', 'string', 'max:255'],
-                'gallery' => ['nullable', 'array'],
-                'gallery.*' => ['string', 'max:255'],
                 'tech' => ['nullable', 'array'],
                 'tech.*' => ['string', 'max:255'],
                 'highlights' => ['nullable', 'array'],

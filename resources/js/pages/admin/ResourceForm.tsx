@@ -1,5 +1,5 @@
 import { Head, Link, useForm } from "@inertiajs/react";
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import AdminPanel from "@/pages/layout/AdminPanel";
 
 type Field = {
@@ -51,6 +51,16 @@ function initialValue(field: Field, record: RecordData | null): FormValue {
     return field.type === "json" ? "[]" : "";
 }
 
+function slugify(value: string): string {
+    return value
+        .normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+}
+
 function getSectionImage(record: RecordData | null): string | null {
     const config = record?.config;
     if (
@@ -82,6 +92,12 @@ export default function ResourceForm({
 }) {
     const form = useForm<FormValues>(
         Object.fromEntries(fields.map((field) => [field.name, initialValue(field, record)])),
+    );
+    const recordTitle = typeof record?.title === "string" ? record.title : "";
+    const [projectSlugEdited, setProjectSlugEdited] = useState(
+        resource === "projects" &&
+            typeof record?.slug === "string" &&
+            record.slug !== slugify(recordTitle),
     );
     const imageForm = useForm<ImageUploadValues>({ image: null });
     const sectionImage = getSectionImage(record);
@@ -342,12 +358,28 @@ export default function ResourceForm({
                                             required={field.required}
                                             value={String(form.data[field.name] ?? "")}
                                             onChange={(event) =>
-                                                form.setData(
-                                                    field.name,
-                                                    field.type === "number"
-                                                        ? Number(event.target.value)
-                                                        : event.target.value,
-                                                )
+                                                {
+                                                    const value = event.target.value;
+                                                    form.setData(
+                                                        field.name,
+                                                        field.type === "number"
+                                                            ? Number(value)
+                                                            : value,
+                                                    );
+                                                    if (
+                                                        resource === "projects" &&
+                                                        field.name === "title" &&
+                                                        !projectSlugEdited
+                                                    ) {
+                                                        form.setData("slug", slugify(value));
+                                                    }
+                                                    if (
+                                                        resource === "projects" &&
+                                                        field.name === "slug"
+                                                    ) {
+                                                        setProjectSlugEdited(true);
+                                                    }
+                                                }
                                             }
                                             className="w-full rounded-lg border border-line bg-transparent px-4 py-3 text-sm text-ink outline-none focus:border-accent"
                                         />
