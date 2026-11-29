@@ -213,6 +213,12 @@ it('stores section images on the public disk and saves their URL', function () {
     ]);
 
     $this->actingAs(User::factory()->create())
+        ->get(route('admin.resources.create', 'sections'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('fields.6.type', 'config'));
+
+    $this->actingAs(User::factory()->create())
         ->post(route('admin.sections.image', $section), [
             'image' => UploadedFile::fake()->image('hero.png'),
         ])

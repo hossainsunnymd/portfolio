@@ -1,6 +1,16 @@
 import { Head, Link, useForm } from "@inertiajs/react";
 import { useState, type FormEvent } from "react";
+import SectionConfigEditor from "@/components/SectionConfigEditor";
 import AdminPanel from "@/pages/layout/AdminPanel";
+
+type ConfigValue =
+    | string
+    | number
+    | boolean
+    | null
+    | ConfigValue[]
+    | { [key: string]: ConfigValue };
+type ConfigObject = { [key: string]: ConfigValue };
 
 type Field = {
     name: string;
@@ -23,7 +33,7 @@ type ImageUploadValues = { image: File | null };
 function initialValue(field: Field, record: RecordData | null): FormValue {
     const existing = record?.[field.name];
     if (existing !== undefined && existing !== null) {
-        if (field.type === "json") {
+        if (field.type === "json" || field.type === "config") {
             return JSON.stringify(existing, null, 2) ?? "";
         }
         if (
@@ -61,6 +71,38 @@ function slugify(value: string): string {
         .replace(/^-+|-+$/g, "");
 }
 
+function toConfigValue(value: unknown): ConfigValue {
+    if (
+        value === null ||
+        typeof value === "string" ||
+        typeof value === "number" ||
+        typeof value === "boolean"
+    ) {
+        return value;
+    }
+    if (Array.isArray(value)) {
+        return value.map(toConfigValue);
+    }
+    if (typeof value === "object") {
+        return Object.fromEntries(
+            Object.entries(value).map(([key, child]) => [key, toConfigValue(child)]),
+        );
+    }
+
+    return null;
+}
+
+function getSectionConfig(record: RecordData | null): ConfigObject {
+    const config = record?.config;
+    if (typeof config !== "object" || config === null || Array.isArray(config)) {
+        return {};
+    }
+
+    return Object.fromEntries(
+        Object.entries(config).map(([key, value]) => [key, toConfigValue(value)]),
+    );
+}
+
 function getSectionImage(record: RecordData | null): string | null {
     const config = record?.config;
     if (
@@ -93,6 +135,7 @@ export default function ResourceForm({
     const form = useForm<FormValues>(
         Object.fromEntries(fields.map((field) => [field.name, initialValue(field, record)])),
     );
+    const [sectionConfig, setSectionConfig] = useState(() => getSectionConfig(record));
     const recordTitle = typeof record?.title === "string" ? record.title : "";
     const [projectSlugEdited, setProjectSlugEdited] = useState(
         resource === "projects" &&
@@ -120,6 +163,10 @@ export default function ResourceForm({
 
         const payload: Record<string, unknown> = { ...form.data };
         for (const field of fields) {
+            if (field.type === "config") {
+                payload[field.name] = sectionConfig;
+                continue;
+            }
             if (field.type === "json") {
                 const value = payload[field.name];
                 if (typeof value === "string" && value.trim() !== "") {
@@ -282,7 +329,9 @@ export default function ResourceForm({
                         <div
                             key={field.name}
                             className={
-                                field.type === "textarea" || field.type === "json"
+                                field.type === "textarea" ||
+                                field.type === "json" ||
+                                field.type === "config"
                                     ? "sm:col-span-2"
                                     : ""
                             }
@@ -308,7 +357,12 @@ export default function ResourceForm({
                                         {field.required && <span className="text-red-600"> *</span>}
                                     </label>
 
-                                    {field.type === "textarea" || field.type === "json" ? (
+                                    {field.type === "config" ? (
+                                        <SectionConfigEditor
+                                            value={sectionConfig}
+                                            onChange={setSectionConfig}
+                                        />
+                                    ) : field.type === "textarea" || field.type === "json" ? (
                                         <textarea
                                             id={field.name}
                                             rows={field.type === "json" ? 6 : 4}

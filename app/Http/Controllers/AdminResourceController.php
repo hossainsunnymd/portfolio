@@ -34,7 +34,7 @@ class AdminResourceController extends Controller
                 ['name' => 'subheading', 'label' => 'Subheading', 'type' => 'textarea'],
                 ['name' => 'enabled', 'label' => 'Enabled', 'type' => 'checkbox'],
                 ['name' => 'position', 'label' => 'Position', 'type' => 'number'],
-                ['name' => 'config', 'label' => 'Configuration (JSON)', 'type' => 'json'],
+                ['name' => 'config', 'label' => 'Section settings', 'type' => 'config'],
             ],
         ],
         'project-categories' => [
