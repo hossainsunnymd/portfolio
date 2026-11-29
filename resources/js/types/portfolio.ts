@@ -126,6 +126,9 @@ export interface SiteSettings {
     favicon_url: string | null;
     footer_name: string | null;
     footer_profession: string | null;
+    email: string | null;
+    phone: string | null;
+    location: string | null;
     social_links: SiteSocialLink[];
 }
 

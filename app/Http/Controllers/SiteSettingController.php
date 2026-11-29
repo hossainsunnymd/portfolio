@@ -28,6 +28,9 @@ class SiteSettingController extends Controller
             'favicon' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'footer_name' => ['sometimes', 'nullable', 'string', 'max:255'],
             'footer_profession' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'email' => ['sometimes', 'nullable', 'email', 'max:255'],
+            'phone' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'location' => ['sometimes', 'nullable', 'string', 'max:255'],
             'social_links' => ['sometimes', 'array', 'max:20'],
             'social_links.*.platform' => [
                 'required',
@@ -81,7 +84,7 @@ class SiteSettingController extends Controller
             ],
             $validated['social_links'] ?? [],
         );
-        foreach (['footer_name', 'footer_profession'] as $field) {
+        foreach (['footer_name', 'footer_profession', 'email', 'phone', 'location'] as $field) {
             if (array_key_exists($field, $validated)) {
                 $settings->setAttribute($field, $validated[$field]);
             }

@@ -10,6 +10,9 @@ use Illuminate\Support\Facades\Storage;
  * @property string|null $favicon_path
  * @property string|null $footer_name
  * @property string|null $footer_profession
+ * @property string|null $email
+ * @property string|null $phone
+ * @property string|null $location
  * @property array<int, array<string, mixed>>|null $social_links
  */
 class SiteSetting extends Model
@@ -19,6 +22,9 @@ class SiteSetting extends Model
         'favicon_path',
         'footer_name',
         'footer_profession',
+        'email',
+        'phone',
+        'location',
         'social_links',
     ];
 
@@ -35,6 +41,9 @@ class SiteSetting extends Model
      *     favicon_url: string|null,
      *     footer_name: string|null,
      *     footer_profession: string|null,
+     *     email: string|null,
+     *     phone: string|null,
+     *     location: string|null,
      *     social_links: array<int, array{
      *         platform: 'github'|'facebook'|'linkedin'|'whatsapp'|'x'|'twitter'|'messenger'|'instagram'|'dribbble'|'youtube'|'website',
      *         url: string,
@@ -53,6 +62,9 @@ class SiteSetting extends Model
                 : null,
             'footer_name' => $this->footer_name,
             'footer_profession' => $this->footer_profession,
+            'email' => $this->email,
+            'phone' => $this->phone,
+            'location' => $this->location,
             'social_links' => $this->publicSocialLinks(),
         ];
     }
@@ -119,6 +131,9 @@ class SiteSetting extends Model
      *     favicon_url: null,
      *     footer_name: null,
      *     footer_profession: null,
+     *     email: null,
+     *     phone: null,
+     *     location: null,
      *     social_links: list<never>
      * }
      */
@@ -129,6 +144,9 @@ class SiteSetting extends Model
             'favicon_url' => null,
             'footer_name' => null,
             'footer_profession' => null,
+            'email' => null,
+            'phone' => null,
+            'location' => null,
             'social_links' => [],
         ];
     }

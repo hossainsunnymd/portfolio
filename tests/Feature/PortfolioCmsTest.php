@@ -284,6 +284,9 @@ it('allows admins to configure site branding and footer social links', function 
             ->component('admin/SiteSettings')
             ->where('settings.logo_url', null)
             ->where('settings.footer_name', null)
+            ->where('settings.email', null)
+            ->where('settings.phone', null)
+            ->where('settings.location', null)
             ->where('settings.social_links', []));
 
     $this->actingAs($user)
@@ -300,6 +303,9 @@ it('allows admins to configure site branding and footer social links', function 
             'favicon' => UploadedFile::fake()->image('favicon.png'),
             'footer_name' => 'Alex Example',
             'footer_profession' => 'Full-stack Developer',
+            'email' => 'alex@example.com',
+            'phone' => '01678174522',
+            'location' => 'Dhaka, Bangladesh',
             'social_links' => [
                 [
                     'platform' => 'github',
@@ -342,6 +348,9 @@ it('allows admins to configure site branding and footer social links', function 
             ->where('siteSettings.favicon_url', Storage::disk('public')->url($settings->favicon_path))
             ->where('siteSettings.footer_name', 'Alex Example')
             ->where('siteSettings.footer_profession', 'Full-stack Developer')
+            ->where('siteSettings.email', 'alex@example.com')
+            ->where('siteSettings.phone', '01678174522')
+            ->where('siteSettings.location', 'Dhaka, Bangladesh')
             ->where('siteSettings.social_links.0.platform', 'github')
             ->where('siteSettings.social_links.0.in_footer', true)
             ->where('siteSettings.social_links.1.in_footer', false)
