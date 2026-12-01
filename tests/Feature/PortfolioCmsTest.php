@@ -11,6 +11,7 @@ use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -139,6 +140,68 @@ it('requires authentication for CMS access and permits an authenticated resource
         'id' => $service->id,
         'slug' => 'updated-service',
     ]);
+});
+
+it('allows an authenticated user to manage their profile details', function () {
+    $user = User::factory()->unverified()->create([
+        'name' => 'Original Name',
+        'email' => 'original@example.test',
+    ]);
+
+    $this->get(route('admin.profile'))
+        ->assertRedirect('/login');
+
+    $this->actingAs($user)
+        ->get(route('admin.profile'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/Profile'));
+
+    $this->put(route('admin.profile.update'), [
+        'name' => 'Updated Name',
+        'email' => 'updated@example.test',
+    ])->assertRedirect(route('admin.profile'))
+        ->assertSessionHas('success', 'Profile updated.');
+
+    $this->assertDatabaseHas('users', [
+        'id' => $user->id,
+        'name' => 'Updated Name',
+        'email' => 'updated@example.test',
+        'email_verified_at' => null,
+    ]);
+});
+
+it('validates profile email uniqueness and verifies the current password for password changes', function () {
+    $user = User::factory()->create(['email' => 'owner@example.test']);
+    User::factory()->create(['email' => 'taken@example.test']);
+
+    $this->actingAs($user)
+        ->put(route('admin.profile.update'), [
+            'name' => 'Owner',
+            'email' => 'taken@example.test',
+        ])
+        ->assertSessionHasErrors('email');
+
+    $this->put(route('admin.profile.password.update'), [
+        'current_password' => 'incorrect',
+        'password' => 'new-password',
+        'password_confirmation' => 'new-password',
+    ])->assertSessionHasErrors('current_password');
+
+    $this->put(route('admin.profile.password.update'), [
+        'current_password' => 'password',
+        'password' => 'new-password',
+        'password_confirmation' => 'not-the-same',
+    ])->assertSessionHasErrors('password');
+
+    $this->put(route('admin.profile.password.update'), [
+        'current_password' => 'password',
+        'password' => 'new-password',
+        'password_confirmation' => 'new-password',
+    ])->assertRedirect(route('admin.profile'))
+        ->assertSessionHas('success', 'Password updated.');
+
+    expect(Hash::check('new-password', $user->fresh()->password))->toBeTrue();
 });
 
 it('can safely seed portfolio content more than once', function () {

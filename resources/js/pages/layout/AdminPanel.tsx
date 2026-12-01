@@ -66,13 +66,17 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: 'Profile',
+    label: 'Portfolio profile',
     items: [
       { label: 'Skills', url: '/admin/skills', icon: 'zap' },
       { label: 'Experience', url: '/admin/experiences', icon: 'clock' },
       { label: 'Testimonials', url: '/admin/testimonials', icon: 'quote' },
       { label: 'Clients', url: '/admin/clients', icon: 'users' },
     ],
+  },
+  {
+    label: 'Account',
+    items: [{ label: 'My profile', url: '/admin/profile', icon: 'user' }],
   },
   {
     label: 'Site',
@@ -482,6 +486,15 @@ export default function AdminLayout({
                       {user?.email ?? ''}
                     </p>
                   </div>
+
+                  <Link
+                    href="/admin/profile"
+                    role="menuitem"
+                    className="flex w-full items-center gap-2.5 rounded-[calc(var(--radius-base)*0.7)] px-3 py-2 text-[13px] text-muted transition-colors hover:bg-surface hover:text-ink"
+                  >
+                    <ManualIcon name="user" size={15} />
+                    My profile
+                  </Link>
 
                   <button
                     type="button"
