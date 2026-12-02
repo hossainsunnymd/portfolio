@@ -1,5 +1,5 @@
 import { useForm } from "@inertiajs/react";
-import type { FormEvent } from "react";
+import type { ChangeEvent } from "react";
 import PublicPanel from "../layout/PublicPanel";
 import PageHero from "@/pages/components/public/PageHero";
 import type { SectionRecord } from "@/types/portfolio";
@@ -65,7 +65,7 @@ export default function Contact({
           )
         : [];
 
-    function submit(event: FormEvent<HTMLFormElement>) {
+    function submit(event: ChangeEvent<HTMLFormElement>) {
         event.preventDefault();
         form.post("/contact", {
             onSuccess: () => form.reset(),

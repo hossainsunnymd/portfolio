@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\NotificationSent;
 use App\Models\Client;
 use App\Models\Contact;
 use App\Models\Exprience;

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\NotificationSent;
 use App\Models\Client;
 use App\Models\Contact;
 use App\Models\Exprience;
@@ -159,7 +160,11 @@ class PortfolioController extends Controller
             'budget' => ['nullable', 'string', 'max:64'],
         ]);
 
-        Contact::query()->create($validated);
+        $contact = Contact::query()->create($validated);
+
+        NotificationSent::dispatch(
+            "New message received from {$contact->getAttribute('name')}."
+        );
 
         return back()->with('success', 'Thanks for your message. I will be in touch soon.');
     }
