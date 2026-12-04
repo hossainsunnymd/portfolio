@@ -13,8 +13,8 @@ configureEcho({
 
 window.Echo = new Echo({
   broadcaster: 'pusher',
-  key: 'f0a82b798155a77efaf4',
-  cluster: 'ap2',
+  key: import.meta.env.VITE_PUSHER_APP_KEY,
+  cluster: import.meta.env.VITE_PUSHER_APP_CLUSTER,
   forceTLS: true
 });
 
